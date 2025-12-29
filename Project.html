@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whack a Mole Game</title>
+
+<style>
+    body {
+        text-align: center;
+        background: linear-gradient(135deg, #6dd5fa, #2980b9);
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        cursor: auto; /* hides default cursor for hammer */
+    }
+
+    h1 {
+        font-size: 40px;
+        color: white;
+        text-shadow: 2px 2px #333;
+    }
+
+    .game-container {
+        width: 600px;
+        height: 600px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-gap: 15px;
+    }
+
+    .hole {
+    width: 100%;
+    height: 160px;
+    background: #2f2f2f;
+    border: 3px solid #000;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+}
+
+.mole {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 170px;
+    left: 0;
+    transition: top 0.3s;
+    cursor: pointer;
+    border-radius: 50%;
+    object-fit: cover; /* Fill the circle fully */
+}
+
+
+    .hammer {
+        width: 100px;
+        position: absolute;
+        pointer-events: none;
+        display: none;
+        transform-origin: top left;
+    }
+
+    #score, #time {
+        color: yellow;
+        font-size: 30px;
+        margin: 10px;
+    }
+
+    .controls {
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        background: #ffcc00;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #d4af37;
+        transform: scale(1.1);
+    }
+
+    /* ⭐ +1 Floating Score Animation */
+    .score-pop {
+        position: absolute;
+        font-size: 30px;
+        font-weight: bold;
+        color: #ffeb3b;
+        text-shadow: 2px 2px 5px #000;
+        animation: popUp 0.8s ease-out forwards;
+        pointer-events: none;
+    }
+
+    @keyframes popUp {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(-40px); opacity: 0; }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🐹 Whack a Mole Game 🛠️</h1>
+
+<div class="controls">
+    <button onclick="startGame()">Start Game</button>
+    <div id="score">Score: 0</div>
+    <div id="time">Time: 30</div>
+</div>
+
+<div class="game-container">
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+    <div class="hole"><img class="mole" src="https://img.freepik.com/free-vector/little-mole-white-background_1308-93097.jpg"></div>
+</div>
+
+<img id="hammer" class="hammer" src="https://cdn-icons-png.flaticon.com/512/2721/2721085.png" />
+
+<script>
+let score = 0;
+let time = 30;
+let timeUp = false;
+let moleSpeed = [1200, 2000]; 
+let gameTimer;
+
+const moles = document.querySelectorAll('.mole');
+const scoreDisplay = document.getElementById('score');
+const timeDisplay = document.getElementById('time');
+const hammer = document.getElementById('hammer');
+
+moles.forEach(mole => mole.addEventListener('click', hitMole));
+document.addEventListener('mousemove', moveHammer);
+
+function moveHammer(e) {
+    hammer.style.left = (e.pageX - 40) + "px";
+    hammer.style.top = (e.pageY - 40) + "px";
+}
+
+function hitMole(e) {
+    score++;
+    scoreDisplay.textContent = "Score: " + score;
+
+    hammer.style.display = "block";
+    hammer.style.transform = "rotate(-45deg)";
+    setTimeout(() => hammer.style.display = "none", 150);
+
+    e.target.style.top = "170px";
+
+    // ⭐ Floating +1 Score
+    const pop = document.createElement("span");
+    pop.className = "score-pop";
+    pop.textContent = "+1";
+    pop.style.left = e.pageX + "px";
+    pop.style.top = e.pageY + "px";
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 800);
+}
+
+function randomHole() {
+    return moles[Math.floor(Math.random() * moles.length)];
+}
+
+function peep() {
+    const mole = randomHole();
+    let time = Math.round(Math.random()*(moleSpeed[1]-moleSpeed[0])+moleSpeed[0]);
+    
+    mole.style.top = "10px";
+    setTimeout(() => {
+        mole.style.top = "170px";
+        if (!timeUp) peep();
+    }, time);
+}
+
+function startGame() {
+    score = 0;
+    time = 30;
+    timeUp = false;
+    scoreDisplay.textContent = "Score: " + score;
+    moleSpeed = [1200, 2000];
+    peep();
+
+    gameTimer = setInterval(() => {
+        time--;
+        timeDisplay.textContent = "Time: " + time;
+
+        if (time === 20) moleSpeed = [1000, 1800];
+        if (time === 10) moleSpeed = [800, 1500];
+
+        if (time <= 0) {
+            timeUp = true;
+            clearInterval(gameTimer);
+            alert("🎉 Game Over! Your Score: " + score);
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
